@@ -1,0 +1,104 @@
+#include <Servo.h>
+
+Servo servo;
+
+// Push Buttons
+#define IR_OBJECT 7
+#define IR_METAL_BIN 6
+#define IR_NONMETAL_BIN 4
+#define IND_SENSOR 8
+
+// LEDs
+#define METAL_GREEN 10
+#define METAL_RED 11
+
+#define NONMETAL_GREEN 12
+#define NONMETAL_RED 13
+
+// Servo
+#define SERVO_PIN 9
+
+bool triggered = false;
+
+void setup()
+{
+  pinMode(IR_OBJECT, INPUT_PULLUP);
+  pinMode(IR_METAL_BIN, INPUT_PULLUP);
+  pinMode(IR_NONMETAL_BIN, INPUT_PULLUP);
+  pinMode(IND_SENSOR, INPUT_PULLUP);
+
+  pinMode(METAL_GREEN, OUTPUT);
+  pinMode(METAL_RED, OUTPUT);
+
+  pinMode(NONMETAL_GREEN, OUTPUT);
+  pinMode(NONMETAL_RED, OUTPUT);
+
+  servo.attach(SERVO_PIN);
+  servo.write(45);
+
+  Serial.begin(9600);
+}
+
+void loop()
+{
+  int objectDetect = digitalRead(IR_OBJECT);
+
+  // Object Detected
+  if (objectDetect == LOW && triggered == false)
+  {
+    triggered = true;
+
+    delay(300);
+
+    int metal = digitalRead(IND_SENSOR);
+
+    if (metal == LOW)
+    {
+      Serial.println("Metal Detected");
+
+      servo.write(0);
+      delay(1000);
+    }
+    else
+    {
+      Serial.println("Non-Metal Detected");
+
+      servo.write(90);
+      delay(1000);
+    }
+
+    servo.write(45);
+    delay(500);
+  }
+
+  if (objectDetect == HIGH)
+  {
+    triggered = false;
+  }
+
+  // Metal Bin Status
+  if (digitalRead(IR_METAL_BIN) == LOW)
+  {
+    digitalWrite(METAL_RED, HIGH);
+    digitalWrite(METAL_GREEN, LOW);
+  }
+  else
+  {
+    digitalWrite(METAL_RED, LOW);
+    digitalWrite(METAL_GREEN, HIGH);
+  }
+
+  // Non-Metal Bin Status
+  if (digitalRead(IR_NONMETAL_BIN) == LOW)
+  {
+    digitalWrite(NONMETAL_RED, HIGH);
+    digitalWrite(NONMETAL_GREEN, LOW);
+  }
+  else
+  {
+    digitalWrite(NONMETAL_RED, LOW);
+    digitalWrite(NONMETAL_GREEN, HIGH);
+  }
+
+  delay(50);
+}
